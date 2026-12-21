@@ -1,0 +1,6 @@
+.env
+.venv/
+data/
+ngrok
+server.log
+__pycache__/
