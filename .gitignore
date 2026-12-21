@@ -1,6 +1,6 @@
 .env
 .venv/
 data/
-ngrok
+tunnel.log
 server.log
 __pycache__/

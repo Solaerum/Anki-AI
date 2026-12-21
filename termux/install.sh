@@ -5,7 +5,8 @@ set -euo pipefail
 APP="$(cd "$(dirname "$0")/.." && pwd)"
 
 pkg update -y
-pkg install -y proot-distro
+# cloudflared: the tunnel. termux-api: clipboard + notification (also install the Termux:API app)
+pkg install -y proot-distro cloudflared termux-api
 # Debian provides the standard Linux C library that Anki's prebuilt engine needs.
 proot-distro install debian || true   # harmless "already installed" error on re-runs
 

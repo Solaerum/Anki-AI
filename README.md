@@ -18,7 +18,7 @@ AnkiDroid itself is untouched: nothing is decompiled or modified. The server kee
 
 ## Setup (Termux)
 
-**1. Install apps.** Install [Termux from F‑Droid or its GitHub releases](https://github.com/termux/termux-app#installation) (the Play Store build is outdated). In Android settings, set Termux's battery usage to **Unrestricted**.
+**1. Install apps.** Install [Termux](https://github.com/termux/termux-app#installation) and [Termux:API](https://github.com/termux/termux-api#installation) from F‑Droid or their GitHub releases (the Play Store builds are outdated; both must come from the same source). In Android settings, set Termux's battery usage to **Unrestricted**.
 
 **2. Get the project and install.** In Termux:
 ```bash
@@ -26,12 +26,9 @@ pkg install -y git
 git clone https://github.com/Solaerum/Anki-AI ~/anki-voice-coach
 bash ~/anki-voice-coach/termux/install.sh
 ```
-This installs a Debian userland and Python, plus Anki's official library and ngrok. It takes several minutes and about 1 GB of storage.
+This installs a Debian userland and Python, Anki's official library, and Cloudflare's tunnel tool. It takes several minutes and about 1 GB of storage.
 
-**3. Configure.**
-- Create a free account at ngrok.com. Copy your **authtoken** and claim your free **static domain** (Dashboard → Domains).
-- `nano ~/anki-voice-coach/.env`: fill in `ANKIWEB_USER`, `ANKIWEB_PASS` and `NGROK_DOMAIN`.
-- `proot-distro login debian -- /root/anki-voice-coach/ngrok config add-authtoken YOUR_TOKEN`
+**3. Configure.** `nano ~/anki-voice-coach/.env`: fill in `ANKIWEB_USER` and `ANKIWEB_PASS`.
 
 **4. Sync AnkiDroid first**, so AnkiWeb has your latest reviews.
 
@@ -39,16 +36,18 @@ This installs a Debian userland and Python, plus Anki's official library and ngr
 ```bash
 bash ~/anki-voice-coach/termux/start.sh
 ```
-On first start it downloads your collection from AnkiWeb, then prints your **Connector URL**. Leave Termux running while you practice.
+On first start it downloads your collection from AnkiWeb. It then opens a free Cloudflare quick tunnel (no account), prints your **Connector URL**, copies it to the clipboard and shows a notification. Leave Termux running while you practice.
 
-**6. Connect Claude.** In claude.ai, go to **Settings → Connectors → Add custom connector** and paste the Connector URL. Then create a Project and paste in [CLAUDE_PROJECT_INSTRUCTIONS.md](CLAUDE_PROJECT_INSTRUCTIONS.md). Start your conversations, voice included, in that Project, with the connector turned on.
+The quick tunnel's address is random and **changes each time you start**, so paste the new URL into the connector each time (step 6). Cloudflare offers quick tunnels for testing, with no uptime guarantee.
+
+**6. Connect Claude.** In claude.ai, go to **Settings → Connectors → Add custom connector** and paste the Connector URL. On later starts, update that connector's URL with the newly copied one (or remove it and add it again). Then create a Project and paste in [CLAUDE_PROJECT_INSTRUCTIONS.md](CLAUDE_PROJECT_INSTRUCTIONS.md). Start your conversations, voice included, in that Project, with the connector turned on.
 
 **7. After practicing,** sync AnkiDroid. The cards you got right in conversation won't be due anymore; the ones you missed will be.
 
 ## Daily routine
 
 1. Sync AnkiDroid and do your normal kanji reviews if you like (writing and recognition).
-2. `bash ~/anki-voice-coach/termux/start.sh`
+2. `bash ~/anki-voice-coach/termux/start.sh`, then paste the copied URL into the Claude connector
 3. Open the Claude Project, start voice, say "let's practice".
 4. Say you're done when you finish, so Claude syncs. If the call just ends, the server syncs on its own after 5 quiet minutes.
 5. Sync AnkiDroid.
@@ -71,7 +70,7 @@ Daily new-card and review limits come from your deck options, exactly as in Anki
 
 ## Alternative: always-on host
 
-If keeping Termux running is a hassle, the `Dockerfile` runs the same server on any host with a persistent volume at `/data` (Fly.io, Render, a home server). Set `ANKIWEB_USER`, `ANKIWEB_PASS` and `MCP_SECRET` as secrets, then use `https://<your-host>/<MCP_SECRET>/mcp` as the connector URL. ngrok isn't needed there.
+If keeping Termux running is a hassle, the `Dockerfile` runs the same server on any host with a persistent volume at `/data` (Fly.io, Render, a home server). Set `ANKIWEB_USER`, `ANKIWEB_PASS` and `MCP_SECRET` as secrets, then use `https://<your-host>/<MCP_SECRET>/mcp` as the connector URL. No tunnel is needed there, and the URL stays the same.
 
 ## Testing
 
